@@ -1,6 +1,6 @@
 # fx-991SP X II Iberia Emulator
 
-👉 **Open the calculator:** https://irbel69.github.io/fx991spx-emulador/
+👉 **Open the calculator:** https://irbel69.github.io/fx991spx-emulator/
 
 I've lost this calculator several times, and it's the one we use in class and everywhere else. So I built it for the web to always have it on my phone.
 
