@@ -107,7 +107,12 @@ export class App implements AppApi {
       return;
     }
     if (p.shift && id === 'AC') { this.off(); return; }
-    if (!p.shift && !p.alpha && id === 'MENU') { this.push(new HomeMenu(this)); return; }
+    if (!p.shift && !p.alpha && id === 'MENU') {
+      // MENU toggles the home screen
+      if (this.top() instanceof HomeMenu) this.pop();
+      else this.push(new HomeMenu(this));
+      return;
+    }
     if (p.shift && id === 'MENU') { openConfig(this); return; }
     if (p.shift && id === 'D9') { openReset(this, k => this.reset(k)); return; }
     if (p.shift && id === 'OPTN') { this.message('QR Code<br><span class="small">No disponible en el emulador</span>'); return; }

@@ -273,6 +273,8 @@ export class CalcMode implements Screen {
     if (eqIdx === 1 && row[0].t === 'tok' && isVar(row[0].v)) { target = row[0].v; expr = row.slice(2); }
     else if (eqIdx >= 0) { this.app.error('ERROR Sintaxis', () => { this.ed.load(row); this.phase = 'edit'; }, () => this.clearAll()); return; }
     const prompts = vars.filter(v => v !== target);
+    this.ed.load(row, true);
+    this.phase = 'edit';
     this.app.push(new VarPrompt(this.app, row, prompts, () => {
       try {
         const value = evaluate(expr, this.ctx());
@@ -299,6 +301,9 @@ export class CalcMode implements Screen {
     const lhs = eqIdx >= 0 ? row.slice(0, eqIdx) : row;
     const rhs = eqIdx >= 0 ? row.slice(eqIdx + 1) : [tok('0')];
     const order = [...vars.filter(v => v !== solveVar), solveVar];
+    // leaving SOLVE (AC, ◀, ▶) always goes back to editing the equation
+    this.ed.load(row, true);
+    this.phase = 'edit';
     this.app.push(new VarPrompt(this.app, row, order, () => {
       const ctx = this.ctx();
       const f = (t: number) => {
@@ -312,7 +317,7 @@ export class CalcMode implements Screen {
         this.app.setVar(solveVar, num(r));
         this.app.setAns(num(r));
         const lr = f(r);
-        this.app.push(new SolveResult(this.app, row, solveVar, r, lr, () => this.solve()));
+        this.app.push(new SolveResult(this.app, row, solveVar, r, lr, () => this.solve(), atEnd => { this.ed.load(row, atEnd); this.phase = 'edit'; }));
       } catch (e) {
         if (e instanceof CalcError) this.app.message('Impos resolver<br><br><span class="small">[AC] :Cancelar</span>');
         else this.handleErr(e);
@@ -577,9 +582,11 @@ export class VarPrompt implements Screen {
 }
 
 class SolveResult implements Screen {
-  constructor(private app: AppApi, private row: Row, private v: string, private x: number, private lr: number, private again: () => void) {}
+  constructor(private app: AppApi, private row: Row, private v: string, private x: number, private lr: number, private again: () => void, private back: (atEnd: boolean) => void) {}
   onKey(p: Press) {
-    if (p.key === 'AC') { this.app.pop(); return; }
+    const plain = !p.shift && !p.alpha;
+    if (p.key === 'AC' || (plain && (p.key === 'LEFT' || p.key === 'DEL'))) { this.app.pop(); this.back(true); return; }
+    if (plain && p.key === 'RIGHT') { this.app.pop(); this.back(false); return; }
     if (p.key === 'EQ' || (p.shift && p.key === 'CALC')) { this.app.pop(); this.again(); }
   }
   render(): View {
