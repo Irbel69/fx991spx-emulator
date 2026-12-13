@@ -1,5 +1,5 @@
 // Minimal offline cache: network first, fall back to the cached copy.
-const CACHE = 'fx991spx-v1';
+const CACHE = 'fx991spx-v2';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html', './manifest.webmanifest']))); });
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
