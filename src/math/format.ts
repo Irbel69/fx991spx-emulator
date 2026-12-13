@@ -1,6 +1,6 @@
 import { Settings, NumFmt } from '../settings';
 import { Exact, exQ, exToNumber } from './exact';
-import { Q, qApprox, squareFree } from './rational';
+import { Q, qApprox, squareFree, gcd } from './rational';
 import { Num, Value } from './value';
 
 /** Try to find an exact form for a float (fraction, (a√b)/c, kπ). */
@@ -73,6 +73,14 @@ export function exactHtml(e: Exact, s: Settings, linear = false): string | null 
   if (ab.isInt()) surd = root;
   else surd = linear ? `${root}⌟${ab.d}` : fracHtml(root, ab.d.toString());
   if (e.a.isZero()) return (neg ? minus : '') + surd;
+  // common denominator: (A ± B√r)/L
+  const L = (e.a.d * ab.d) / gcd(e.a.d, ab.d);
+  if (L > 1n) {
+    const A = e.a.n * (L / e.a.d), B = ab.n * (L / ab.d);
+    const Bs = B === 1n ? '' : B.toString();
+    const top = `${A.toString().replace('-', minus)}${neg ? minus : '+'}${linear ? `${Bs}√(${e.r})` : `${Bs}${sqrtHtml(e.r.toString())}`}`;
+    return linear ? `(${top})⌟${L}` : fracHtml(top, L.toString());
+  }
   return qHtml(e.a, s, linear) + (neg ? minus : '+') + surd;
 }
 

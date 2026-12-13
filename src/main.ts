@@ -15,7 +15,7 @@ function keyCell(k: KeyDef): string {
 }
 
 root.innerHTML = `
-<div class="calc">
+<div class="device">
   <div class="head">
     <div class="brand"><span class="model">fx-991SP X II</span><span class="sub">ClassWiz · emulador</span></div>
     <div class="solar"><i></i><i></i><i></i><i></i></div>
@@ -55,8 +55,8 @@ const app = new App(document.getElementById('lcd-body')!, document.getElementByI
 // ---- pointer input (mouse + touch) ----
 const press = (id: string, el?: Element | null) => {
   if (navigator.vibrate) try { navigator.vibrate(8); } catch { /* */ }
-  el?.classList.add('down');
-  setTimeout(() => el?.classList.remove('down'), 110);
+  el?.classList.add('pressed');
+  setTimeout(() => el?.classList.remove('pressed'), 110);
   app.key(id);
 };
 root.addEventListener('pointerdown', e => {

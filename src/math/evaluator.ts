@@ -6,6 +6,7 @@ import {
   det, inverse, transpose, identity, dot, cross, vNorm, mat, vec, isNum, Mat, roundTiny,
 } from './value';
 import { exQ } from './exact';
+import { recognize } from './format';
 import { Q, gcd as bgcd } from './rational';
 
 export type AngleUnit = 'D' | 'R' | 'G';
@@ -398,7 +399,7 @@ class Parser {
     const trig = (fn: (x: number) => number, x: number) => {
       const r = toRad(x, ctx.angle);
       if (Math.abs(x) >= (ctx.angle === 'D' ? 9e9 : ctx.angle === 'R' ? 157079632.7 : 1e10)) throw mathErr();
-      return num(roundTiny(cleanTrig(fn(r))));
+      return exactish(roundTiny(cleanTrig(fn(r))));
     };
     switch (f) {
       case 'sin(': return trig(Math.sin, r1());
@@ -411,9 +412,9 @@ class Parser {
       }
       case 'asin(': case 'acos(': {
         const x = r1(); if (x < -1 || x > 1) throw mathErr();
-        return num(fromRad(f === 'asin(' ? Math.asin(x) : Math.acos(x), ctx.angle));
+        return exactish(fromRad(f === 'asin(' ? Math.asin(x) : Math.acos(x), ctx.angle));
       }
-      case 'atan(': return num(fromRad(Math.atan(r1()), ctx.angle));
+      case 'atan(': return exactish(fromRad(Math.atan(r1()), ctx.angle));
       case 'sinh(': return num(Math.sinh(r1()));
       case 'cosh(': return num(Math.cosh(r1()));
       case 'tanh(': return num(Math.tanh(r1()));
@@ -569,6 +570,11 @@ class Parser {
   }
 }
 
+/** attach an exact form (fraction, surd, kπ) when the float matches one closely */
+function exactish(x: number): Num {
+  const e = recognize(x);
+  return e ? num(x, 0, e) : num(x);
+}
 function toNode(i: Item): Node { return i.k === 'tok' ? { t: 'tok', v: i.v } : i.t; }
 const nz = (x: number) => { if (x === 0) throw mathErr(); return x; };
 
