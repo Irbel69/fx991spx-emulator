@@ -246,8 +246,10 @@ sub, sub.base { font-size: .62em; vertical-align: -.35em; line-height: 0; }
 .sd-val { text-align: right; font-size: 4.6cqw; font-family: "Cambria Math", "Cambria", "Times New Roman", serif; white-space: nowrap; overflow: hidden; display: flex; justify-content: flex-end; align-items: center; min-height: 6cqw; }
 .sd-dist .sd-grid { grid-template-columns: 4.2cqw 15cqw 17cqw; }
 .sd-name { flex: 1; font: 5.2cqw/1.05 "Cambria", "Times New Roman", serif; padding-top: .3cqw; }
-.lcd-body.sd-listbody { padding: .8cqw 4cqw .8cqw 1.8cqw; font: 3.6cqw/1.38 "Segoe UI", Arial, sans-serif; }
+.lcd-body.sd-listbody { padding: .2cqw 4cqw .2cqw 1.8cqw; font: 3.25cqw/1.1 "Segoe UI", Arial, sans-serif; }
+.sd-list .sd-li, .sd-list .sd-lh { height: 4.15cqw; line-height: 4.15cqw; overflow: hidden; }
 .sd-list .sd-li { display: flex; white-space: nowrap; }
+.sd-list sub { vertical-align: -.25em; }
 .sd-list .sd-ll { width: 11cqw; font-family: "Cambria", "Times New Roman", serif; }
 .sd-list .sd-lv { flex: 1; overflow: hidden; }
 .sd-list .sd-lh { font-family: "Cambria", "Times New Roman", serif; padding-left: 2cqw; }

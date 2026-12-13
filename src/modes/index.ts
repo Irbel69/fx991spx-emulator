@@ -1,6 +1,11 @@
 import { ModeInfo, AppApi, Screen, View, Press } from '../core';
 import { CalcMode } from './calc';
 import { matrixMode, vectorMode } from './matrix';
+import { tableMode } from './table';
+import { equationMode } from './equation';
+import { inequalityMode } from './inequality';
+import { sheetMode } from './sheet';
+import { verifyMode } from './verify';
 
 /** Placeholder for modes that are not implemented yet */
 class TodoMode implements Screen {
@@ -33,9 +38,9 @@ export const MODES: ModeInfo[] = [
   { id: 'vct', name: 'Vector', hot: '5', icon: I.vct, create: vectorMode },
   { id: 'stat', name: 'Estadística', hot: '6', icon: I.stat, create: todo('Estadística') },
   { id: 'dist', name: 'Distribución', hot: '7', icon: I.dist, create: todo('Distribución') },
-  { id: 'sheet', name: 'Hoja de cálculo', hot: '8', icon: I.sheet, create: todo('Hoja de cálculo') },
-  { id: 'table', name: 'Tabla', hot: '9', icon: I.table, create: todo('Tabla') },
-  { id: 'eqn', name: 'Ecuación/Func', hot: 'A', icon: I.eqn, create: todo('Ecuación/Func') },
-  { id: 'ineq', name: 'Inecuación', hot: 'B', icon: I.ineq, create: todo('Inecuación') },
-  { id: 'verif', name: 'Verificar', hot: 'C', icon: I.verif, create: todo('Verificar') },
+  { id: 'sheet', name: 'Hoja de cálculo', hot: '8', icon: I.sheet, create: sheetMode },
+  { id: 'table', name: 'Tabla', hot: '9', icon: I.table, create: tableMode },
+  { id: 'eqn', name: 'Ecuación/Func', hot: 'A', icon: I.eqn, create: equationMode },
+  { id: 'ineq', name: 'Inecuación', hot: 'B', icon: I.ineq, create: inequalityMode },
+  { id: 'verif', name: 'Verificar', hot: 'C', icon: I.verif, create: verifyMode },
 ];

@@ -11,8 +11,6 @@ const VARS = ['x', 'y', 'z', 't'];
 const POW = ['', '<i>x</i>', '<i>x</i>²', '<i>x</i>³', '<i>x</i>⁴'];
 const LETTERS = 'abcdefghijklmnopqrstu';
 
-/** remembered between visits of the mode (like the calculator's memory) */
-let memo: { kind: EqKind; n: number; vals: Num[] } | null = null;
 
 /** Template of a polynomial, e.g. "ax²+bx+c=0" */
 export function polyTemplate(n: number, rel = '=0'): string {
@@ -41,7 +39,6 @@ export class EquationMode extends CoefScreen {
   constructor(app: AppApi) {
     super(app);
     this.menu = new MenuScreen(app, this.typeItems(), { autoClose: false });
-    if (memo) { this.kind = memo.kind; this.n = memo.n; this.vals = memo.vals; }
   }
 
   typeItems() {
@@ -59,9 +56,7 @@ export class EquationMode extends CoefScreen {
     this.kind = kind;
     this.n = n;
     this.reset();
-    this.save();
   }
-  save() { if (this.kind) memo = { kind: this.kind, n: this.n, vals: this.vals }; }
 
   count() { return this.kind === 'simul' ? this.n * (this.n + 1) : this.n + 1; }
 
@@ -75,9 +70,9 @@ export class EquationMode extends CoefScreen {
         ln.push({ i: r * (n + 1) + n });
         lines.push(ln);
       }
-      return { lines, brace: true, size: n === 2 ? '3.8cqw' : n === 3 ? '3.4cqw' : '2.9cqw' };
+      return { lines, brace: true, size: n === 2 ? '4.4cqw' : n === 3 ? '3.8cqw' : '3.1cqw' };
     }
-    return { lines: polyLines(n, '=0'), header: polyTemplate(n), size: '3.6cqw' };
+    return { lines: polyLines(n, '=0'), header: polyTemplate(n), size: n === 4 ? '3.9cqw' : '4.3cqw' };
   }
 
   optn() {
@@ -87,7 +82,6 @@ export class EquationMode extends CoefScreen {
   onKey(p: Press) {
     if (!this.kind) { this.menu.onKey(p); return; }
     super.onKey(p);
-    this.save();
   }
   onTap(act: string) {
     if (!this.kind) { this.menu.onTap(act); return; }
@@ -126,12 +120,15 @@ export class EquationMode extends CoefScreen {
     const s = this.app.settings;
     const roots = polyRoots(this.vals, { complex: s.eqComplex });
     const items: SolItem[] = roots.map((v, i) => ({ label: vx(roots.length > 1 ? i + 1 : undefined), value: v }));
-    if (!items.length && this.n !== 2) { this.app.message('Sin solución real'); return null; }
+    const noReal = !items.length;
+    if (noReal && this.n !== 2) { this.app.message('Sin solución real'); return null; }
     if (this.n === 2) {
       const [a, b, c] = this.vals;
       const [x, y] = quadExtremum(a, b, c);
       const cap = a.re > 0 ? 'Mínimo' : 'Máximo';
       items.push({ label: '<i>x</i>=', value: x, caption: cap }, { label: '<i>y</i>=', value: y, caption: cap });
+      // no real roots (complex roots Off): message first, then the extremum
+      if (noReal) { this.app.message('Sin solución real', () => this.app.push(new SolutionScreen(this.app, items))); return null; }
     }
     return items;
   }
