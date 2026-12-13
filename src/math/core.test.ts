@@ -63,3 +63,22 @@ test('decimal format', () => {
 test('recurring', () => {
   expect(show(R('1.', tpl('rec', [R('021')]), '+2.', tpl('rec', [R('312')])))).toBe('10 3');
 });
+
+import { Editor } from '../editor/model';
+test('fraction key takes the preceding term as numerator', () => {
+  const e = new Editor();
+  e.insertToks(['1', '+', '2', '3']);
+  e.insertTpl('frac');
+  expect(e.root.length).toBe(3);
+  const f = e.root[2] as any;
+  expect(f.rows[0].map((n: any) => n.v).join('')).toBe('23');
+  expect(e.cursorRef().row).toBe(f.rows[1]);
+  const g = new Editor();
+  g.insertToks(['(', '1', '+', '2', ')']);
+  g.insertTpl('frac');
+  expect((g.root[0] as any).rows[0].length).toBe(5);
+  const h = new Editor();
+  h.insertToks(['2', '+']);
+  h.insertTpl('frac');
+  expect((h.root[2] as any).rows[0].length).toBe(0);
+});

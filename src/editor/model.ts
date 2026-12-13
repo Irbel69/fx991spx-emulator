@@ -1,4 +1,5 @@
 // Natural-display expression tree with cursor.
+import { info, hasTok } from './tokens';
 export type TplKind =
   | 'frac' | 'mixed' | 'sqrt' | 'cbrt' | 'root' | 'pow' | 'pow10' | 'exp' | 'logab'
   | 'abs' | 'integ' | 'diff' | 'sum' | 'prod' | 'sci' | 'rec';
@@ -74,6 +75,14 @@ export class Editor {
       return;
     }
     this.wrapNext = false;
+    if (k === 'frac') {
+      // like the real unit: the term just typed becomes the numerator
+      const start = termStart(r, this.idx);
+      if (start < this.idx) {
+        t.rows[0] = r.splice(start, this.idx - start);
+        this.idx = start;
+      }
+    }
     r.splice(this.idx, 0, t);
     // move cursor into first empty slot
     const firstEmpty = t.rows.findIndex(rr => rr.length === 0);
@@ -172,6 +181,34 @@ export class Editor {
   cursorRef() { return { row: this.row(), idx: this.idx }; }
   /** Depth (nesting) to limit */
   depth() { return this.path.length; }
+}
+
+/** Index where the operand ending at `end` starts (end itself if there is none). */
+export function termStart(r: Row, end: number): number {
+  let i = end;
+  while (i > 0) {
+    const n = r[i - 1];
+    if (n.t === 'tpl') { i--; continue; }
+    const v = n.v;
+    if (v === ')') {
+      // jump to the matching opening paren / function
+      let depth = 0, j = i - 1;
+      for (; j >= 0; j--) {
+        const m = r[j];
+        if (m.t !== 'tok') continue;
+        if (m.v === ')') depth++;
+        else if (m.v.endsWith('(')) { depth--; if (depth === 0) break; }
+      }
+      if (j < 0) return i; // unbalanced
+      i = j;
+      continue;
+    }
+    if (!hasTok(v)) return i;
+    const c = info(v).cls;
+    if (c === 'digit' || c === 'var' || c === 'postfix') { i--; continue; }
+    return i;
+  }
+  return i;
 }
 
 export function clone(r: Row): Row {

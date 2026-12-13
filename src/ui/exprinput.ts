@@ -33,7 +33,7 @@ const ALPHAED: Record<string, Ins> = {
 };
 
 /** Keys that, pressed right after a result, continue the calculation with Ans */
-export const CONTINUE_KEYS = new Set(['ADD', 'SUB', 'MUL', 'DIV', 'SQ', 'POW', 'INV']);
+export const CONTINUE_KEYS = new Set(['ADD', 'SUB', 'MUL', 'DIV', 'SQ', 'POW', 'INV', 'FRAC']);
 export function continuesWithAns(p: Press): boolean {
   if (p.alpha) return p.key === 'FRAC';
   if (p.shift) return ['SQ', 'INV', 'MUL', 'DIV', 'ANS'].includes(p.key);
