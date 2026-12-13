@@ -6,6 +6,8 @@ import { equationMode } from './equation';
 import { inequalityMode } from './inequality';
 import { sheetMode } from './sheet';
 import { verifyMode } from './verify';
+import { statMode } from './stat';
+import { distMode } from './dist';
 
 /** Placeholder for modes that are not implemented yet */
 class TodoMode implements Screen {
@@ -36,8 +38,8 @@ export const MODES: ModeInfo[] = [
   { id: 'basen', name: 'Base-N', hot: '3', icon: I.basen, create: app => new CalcMode(app, 'basen') },
   { id: 'mat', name: 'Matriz', hot: '4', icon: I.mat, create: matrixMode },
   { id: 'vct', name: 'Vector', hot: '5', icon: I.vct, create: vectorMode },
-  { id: 'stat', name: 'Estadística', hot: '6', icon: I.stat, create: todo('Estadística') },
-  { id: 'dist', name: 'Distribución', hot: '7', icon: I.dist, create: todo('Distribución') },
+  { id: 'stat', name: 'Estadística', hot: '6', icon: I.stat, create: statMode },
+  { id: 'dist', name: 'Distribución', hot: '7', icon: I.dist, create: distMode },
   { id: 'sheet', name: 'Hoja de cálculo', hot: '8', icon: I.sheet, create: sheetMode },
   { id: 'table', name: 'Tabla', hot: '9', icon: I.table, create: tableMode },
   { id: 'eqn', name: 'Ecuación/Func', hot: 'A', icon: I.eqn, create: equationMode },
