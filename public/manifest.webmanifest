@@ -1,0 +1,10 @@
+{
+  "name": "Emulador fx-991SP X II",
+  "short_name": "fx-991SPX",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#111113",
+  "theme_color": "#111113",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

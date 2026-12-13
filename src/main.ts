@@ -91,5 +91,5 @@ new MutationObserver(() => {
 }).observe(document.getElementById('lcd-body')!, { childList: true, subtree: true });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  // offline support is optional; ignore failures
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* offline support is optional */ });
 }
