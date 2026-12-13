@@ -1,52 +1,50 @@
 import './style.css';
+import './device.css';
 import { App } from './app';
-import { TOP_ROWS, ROWS, NUM_ROWS, KeyDef, PAD } from './keys';
+import { ROUND_KEYS, TOP_KEYS, ROWS, NUM_ROWS, KeyDef, PAD, ALL_KEYS } from './keys';
 
 const root = document.getElementById('root')!;
 
+function lbl(k: KeyDef): string {
+  const right = [k.alpha && `<span class="l-alpha">${k.alpha}</span>`, k.cplx && `<span class="l-cplx">${k.cplx}</span>`, k.base && `<span class="l-base">${k.base}</span>`].filter(Boolean).join('');
+  return `<div class="lbl">${k.shift ? `<span class="l-shift">${k.shift}</span>` : ''}${right}</div>`;
+}
 function keyCell(k: KeyDef): string {
-  const labels = `<div class="lbl">
-    <span class="l-shift">${k.shift ?? ''}</span>
-    <span class="l-alpha">${k.alpha ?? ''}</span>
-    ${k.cplx ? `<span class="l-cplx">${k.cplx}</span>` : ''}
-    ${k.base ? `<span class="l-base">${k.base}</span>` : ''}
-  </div>`;
-  return `<div class="cell k-${k.kind ?? 'func'}">${labels}<button class="key" data-key="${k.id}" aria-label="${k.id}"><span>${k.main}</span></button></div>`;
+  return `<div class="cell k-${k.kind ?? 'func'}">${lbl(k)}<button class="key ${k.shape ? 'c-' + k.shape : ''}" data-key="${k.id}" aria-label="${k.id}"><span>${k.main}</span></button></div>`;
+}
+function roundKey(k: KeyDef, pos: string): string {
+  return `<div class="rk ${pos}">${lbl(k)}<button class="key round" data-key="${k.id}" aria-label="${k.id}"></button></div>`;
 }
 
 root.innerHTML = `
 <div class="device">
-  <div class="head">
-    <div class="brand"><span class="model">fx-991SP X II</span><span class="sub">ClassWiz · emulador</span></div>
-    <div class="solar"><i></i><i></i><i></i><i></i></div>
-  </div>
-  <div class="lcd-frame">
-    <div class="lcd" id="lcd">
-      <div class="lcd-ind" id="lcd-ind"></div>
-      <div class="lcd-body" id="lcd-body"></div>
+  <div class="face">
+    <div class="head">
+      <div class="solar"></div>
+      <div class="model">fx-991SPX<span>II</span><br><em>Iberia</em></div>
     </div>
-  </div>
-  <div class="tagline"><span>NATURAL-V.P.A.M.</span><span class="iberia">IBERIA</span></div>
-  <div class="keys">
-    <div class="toprows">
-      ${keyCell(TOP_ROWS[0][0])}${keyCell(TOP_ROWS[0][1])}
-      <div class="pad-wrap">
-        <div class="pad">
-          <button class="pad-b up" data-key="UP" aria-label="arriba"></button>
-          <button class="pad-b down" data-key="DOWN" aria-label="abajo"></button>
-          <button class="pad-b left" data-key="LEFT" aria-label="izquierda"></button>
-          <button class="pad-b right" data-key="RIGHT" aria-label="derecha"></button>
-          <div class="pad-c"></div>
-        </div>
+    <div class="cw">CLASSWIZ</div>
+    <div class="bezel">
+      <div class="lcd" id="lcd">
+        <div class="lcd-ind" id="lcd-ind"></div>
+        <div class="lcd-body" id="lcd-body"></div>
       </div>
-      ${keyCell(TOP_ROWS[0][2])}${keyCell(TOP_ROWS[0][3])}
-      ${TOP_ROWS[1].slice(0, 2).map(keyCell).join('')}
-      ${TOP_ROWS[1].slice(2).map(keyCell).join('')}
+    </div>
+    <div class="top">
+      ${roundKey(ROUND_KEYS[0], 'p1')}${roundKey(ROUND_KEYS[1], 'p2')}${roundKey(ROUND_KEYS[2], 'p3')}${roundKey(ROUND_KEYS[3], 'p4')}
+      <div class="pad">
+        <button class="pb up" data-key="UP" aria-label="arriba"></button>
+        <button class="pb left" data-key="LEFT" aria-label="izquierda"></button>
+        <button class="pb right" data-key="RIGHT" aria-label="derecha"></button>
+        <button class="pb down" data-key="DOWN" aria-label="abajo"></button>
+      </div>
+      <div class="tk t1">${keyCell(TOP_KEYS[0])}</div><div class="tk t2">${keyCell(TOP_KEYS[1])}</div>
+      <div class="tk t3">${keyCell(TOP_KEYS[2])}</div><div class="tk t4">${keyCell(TOP_KEYS[3])}</div>
     </div>
     <div class="funcrows">${ROWS.flat().map(keyCell).join('')}</div>
     <div class="numrows">${NUM_ROWS.flat().map(keyCell).join('')}</div>
   </div>
-  <div class="foot">Emulador no oficial · ${''}teclado: números, + − * /, ( ), Enter, Retroceso, Esc, flechas, Mayús = SHIFT, Tab = ALPHA</div>
+  <div class="foot">Emulador no oficial · teclado del PC: números, + − * /, ( ), Enter, Retroceso, Esc, flechas, Mayús = SHIFT, Tab = ALPHA</div>
 </div>`;
 
 const app = new App(document.getElementById('lcd-body')!, document.getElementById('lcd-ind')!, document.getElementById('lcd')!);
@@ -69,7 +67,7 @@ root.addEventListener('contextmenu', e => e.preventDefault());
 
 // ---- PC keyboard ----
 const map = new Map<string, string>();
-for (const k of [...TOP_ROWS.flat(), ...ROWS.flat(), ...NUM_ROWS.flat()]) for (const c of k.pc ?? []) map.set(c, k.id);
+for (const k of ALL_KEYS) for (const c of k.pc ?? []) map.set(c, k.id);
 for (const [id, cs] of Object.entries(PAD)) for (const c of cs) map.set(c, id);
 window.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey) return;
